@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test: El proyecto técnico</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root{--naranja:#e0832f;--naranja-claro:#fdf0e3;--azul:#2b5f9e;--verde:#2e9e5b;--rojo:#d2453b;--gris:#f3f2f0;--texto:#2a2a2a}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:'Nunito',system-ui,sans-serif;background:var(--gris);color:var(--texto);min-height:100vh}
+  header{background:var(--naranja);color:#fff;padding:18px 20px}
+  header h1{margin:0;font-size:1.5rem;font-weight:800}
+  header p{margin:4px 0 0;opacity:.9}
+  main{max-width:760px;margin:24px auto;padding:0 16px 40px}
+  .card{background:#fff;border-radius:16px;padding:24px;box-shadow:0 2px 10px rgba(0,0,0,.06)}
+  .hidden{display:none!important}
+  label.campo{display:block;font-weight:600;margin:14px 0 6px}
+  input[type=text]{width:100%;padding:12px;border:2px solid #ddd;border-radius:10px;font:inherit;font-size:1rem}
+  input[type=text]:focus{outline:none;border-color:var(--naranja)}
+  button{font:inherit;font-weight:800;border:0;border-radius:10px;padding:12px 22px;cursor:pointer;font-size:1rem}
+  .btn{background:var(--naranja);color:#fff}
+  .btn:hover{filter:brightness(.95)}
+  .btn:disabled{background:#ccc;cursor:not-allowed}
+  .btn2{background:#fff;color:var(--azul);border:2px solid var(--azul)}
+  .barra{height:10px;background:#e6e3df;border-radius:99px;overflow:hidden;margin-bottom:16px}
+  .barra div{height:100%;background:var(--naranja);transition:width .3s}
+  .meta{display:flex;justify-content:space-between;font-weight:600;color:#666;margin-bottom:10px;font-size:.95rem}
+  .pregunta{font-size:1.2rem;font-weight:800;margin:6px 0 18px;line-height:1.4}
+  .opciones{display:grid;gap:10px}
+  .op{text-align:left;background:var(--gris);border:2px solid transparent;color:var(--texto);font-weight:600;padding:14px 16px;line-height:1.35}
+  .op:hover:not(:disabled){border-color:var(--naranja);background:var(--naranja-claro)}
+  .op:disabled{cursor:default}
+  .op.ok{background:#e3f5ea;border-color:var(--verde)}
+  .op.mal{background:#fbe5e3;border-color:var(--rojo)}
+  .letra{display:inline-block;width:26px;height:26px;border-radius:50%;background:#fff;text-align:center;line-height:26px;margin-right:10px;font-weight:800;color:var(--naranja)}
+  .feedback{margin-top:16px;padding:14px 16px;border-radius:10px;line-height:1.45}
+  .feedback.ok{background:#e3f5ea;color:#1d6b3d}
+  .feedback.mal{background:#fbe5e3;color:#8c2a22}
+  .acciones{display:flex;justify-content:flex-end;margin-top:18px;gap:10px;flex-wrap:wrap}
+  .nota{font-size:4rem;font-weight:800;color:var(--naranja);text-align:center;margin:10px 0 0}
+  .sub{text-align:center;color:#555;margin:0 0 18px;font-weight:600}
+  .revision{margin-top:20px}
+  .rev{border-left:5px solid var(--rojo);background:#fff8f7;padding:12px 14px;border-radius:8px;margin-bottom:10px}
+  .rev b{display:block;margin-bottom:4px}
+  .rev .bien{color:#1d6b3d;font-weight:700}
+  .rev .tuya{color:#8c2a22}
+  ul.info{line-height:1.7;padding-left:20px}
+</style>
+</head>
+<body>
+<header>
+  <h1>Test: El proyecto técnico</h1>
+  <p>Tecnología · 3º ESO · 50 preguntas</p>
+</header>
+<main>
+  <section id="inicio" class="card">
+    <h2 style="margin-top:0">Antes de empezar</h2>
+    <ul class="info">
+      <li>Son <b>50 preguntas</b> tipo test con 4 opciones y <b>solo una es correcta</b>.</li>
+      <li>Las preguntas y las respuestas salen <b>en un orden distinto</b> cada vez.</li>
+      <li>Al contestar verás si has acertado y una pequeña explicación.</li>
+      <li>Al final tendrás tu nota sobre 10 y el repaso de tus fallos. <b>Tu resultado se enviará automáticamente al profesor.</b></li>
+    </ul>
+    <label class="campo" for="nombre">Nombre y apellidos</label>
+    <input type="text" id="nombre" placeholder="Escribe tu nombre" autocomplete="off">
+    <label class="campo" for="curso">Curso y grupo</label>
+    <input type="text" id="curso" placeholder="Ej.: 3º ESO B" autocomplete="off">
+    <div class="acciones"><button class="btn" id="empezar" disabled>Empezar el test</button></div>
+  </section>
+
+  <section id="quiz" class="card hidden">
+    <div class="barra"><div id="progreso" style="width:0%"></div></div>
+    <div class="meta"><span id="contador"></span><span id="aciertos"></span></div>
+    <div class="pregunta" id="enunciado"></div>
+    <div class="opciones" id="opciones"></div>
+    <div id="feedback" class="feedback hidden"></div>
+    <div class="acciones"><button class="btn hidden" id="siguiente">Siguiente</button></div>
+  </section>
+
+  <section id="final" class="card hidden">
+    <h2 style="margin-top:0;text-align:center" id="saludo"></h2>
+    <p class="nota" id="nota"></p>
+    <p class="sub" id="detalle"></p>
+    <p class="sub" id="envio" style="font-size:.95rem"></p>
+    <div class="acciones hidden" id="reintentarBox" style="justify-content:center"><button class="btn2" id="reintentar">Reintentar envío</button></div>
+    <div class="acciones" style="justify-content:center">
+      <button class="btn" id="repetir">Repetir (nuevo orden)</button>
+    </div>
+    <div class="revision" id="revision"></div>
+  </section>
+</main>
+
+<script>
+// Correo al que llegan los resultados (tras activarlo, puedes cambiarlo por el alias que te da FormSubmit)
+const CORREO_PROFESOR = 'carlos.yubero@casvi.es';
+
+const PREGUNTAS = [
+ // 1. Método de proyectos
+ {q:"¿Cómo se llama la secuencia lógica de actividades que se siguen para satisfacer una necesidad o resolver un problema?", ok:"Proceso tecnológico", no:["Proceso de fabricación","Informe técnico","Presupuesto"], ex:"El proceso tecnológico es el método de trabajo de la tecnología: una secuencia lógica de actividades."},
+ {q:"Si en lugar de construir un solo objeto queremos fabricar muchos objetos similares, hablamos de…", ok:"Un proceso de fabricación", no:["Un método de proyectos","Una memoria constructiva","Una lluvia de ideas"], ex:"El método de proyectos sirve para diseñar y construir un objeto; fabricar muchos iguales es un proceso de fabricación."},
+ {q:"Hablamos de metodología de proyectos cuando…", ok:"Aplicamos conocimientos teóricos y prácticos para crear objetos o sistemas", no:["Solo aplicamos conocimientos teóricos","Copiamos un objeto que ya existe","Calculamos el precio de un objeto"], ex:"La metodología de proyectos combina conocimientos teóricos y prácticos."},
+ {q:"¿Hay una única manera de aplicar los pasos del método de proyectos?", ok:"No, a veces hay que cambiar el orden o volver atrás", no:["Sí, siempre en el mismo orden exacto","Sí, la marca la ley","No, porque no tiene pasos"], ex:"Los pasos son comunes, pero no siempre se hacen en el mismo orden: puede surgir un imprevisto."},
+ {q:"¿En qué dos fases se dividen las etapas del método de proyectos?", ok:"Fase tecnológica y fase técnica", no:["Fase inicial y fase final","Fase de diseño y fase de venta","Fase teórica y fase económica"], ex:"La fase tecnológica es más teórica y la fase técnica, más práctica."},
+ {q:"La fase tecnológica se caracteriza por estar relacionada con conocimientos de tipo…", ok:"Más teórico", no:["Más práctico","Exclusivamente económico","Artístico"], ex:"La fase tecnológica es la más teórica (análisis, búsqueda de información, anteproyecto)."},
+ {q:"¿Cuál de estas etapas pertenece a la fase técnica?", ok:"La construcción", no:["La búsqueda de información","El análisis del problema","El anteproyecto"], ex:"La fase técnica incluye la construcción y la evaluación."},
+ {q:"Según el diagrama del método de proyectos, ¿qué ocurre si la evaluación sale «mal»?", ok:"Se vuelve atrás para corregir los errores", no:["Se termina el proyecto igualmente","Se tira el objeto y se acaba","Se pasa directamente a vender el objeto"], ex:"La evaluación permite detectar errores en cualquier fase y volver atrás para corregirlos."},
+ {q:"¿Cuál es el orden correcto de la fase tecnológica?", ok:"Análisis del problema → Búsqueda de información → Anteproyecto", no:["Anteproyecto → Análisis del problema → Búsqueda de información","Búsqueda de información → Construcción → Anteproyecto","Construcción → Evaluación → Anteproyecto"], ex:"Tras la necesidad: análisis y descripción del problema, búsqueda de información y anteproyecto."},
+ {q:"¿Cómo se llama la documentación que se elabora ANTES de la construcción?", ok:"Anteproyecto", no:["Memoria","Informe técnico","Anexo"], ex:"Antes de construir se hace el anteproyecto; al terminar todo, la memoria."},
+ {q:"¿Cómo se llama la documentación que se confecciona una vez FINALIZADO todo el proceso?", ok:"Memoria", no:["Anteproyecto","Presupuesto","Croquis"], ex:"La memoria se hace al acabar todo el proceso."},
+ // 2. Documentos
+ {q:"Cuando se analiza un problema específico, el documento más adecuado es…", ok:"El informe técnico", no:["La memoria constructiva","El presupuesto","La portada"], ex:"Para un problema concreto se elaboran documentos más específicos: los informes técnicos."},
+ {q:"¿Cuál de estos apartados aparece en el ejemplo de memoria de un proyecto de ARQUITECTURA?", ok:"Planificación de la obra", no:["Diseño elegido","Control de calidad","Objetivo y justificación"], ex:"La de arquitectura incluye memoria descriptiva, constructiva, cálculos, planificación de la obra y normativas."},
+ {q:"¿Cuál de estos apartados aparece en el ejemplo de memoria de un proyecto de INGENIERÍA?", ok:"Control de calidad", no:["Normativas de aplicación","Memoria constructiva","Planificación de la obra"], ex:"La de ingeniería incluye objetivo y justificación, condiciones, diseño elegido, construcción y control de calidad."},
+ // 3. Informe técnico
+ {q:"¿Quién debe redactar un informe técnico?", ok:"Un profesional competente", no:["Cualquier persona","El cliente que lo pide","Un vendedor de materiales"], ex:"El informe técnico lo debe redactar un técnico competente."},
+ {q:"¿Para qué sirve principalmente un informe técnico?", ok:"Para ayudar a los responsables a tomar decisiones y resolver un problema", no:["Para decorar el proyecto","Para calcular el IVA","Para hacer publicidad del objeto"], ex:"Ayuda a los responsables del proyecto a resolver el problema de forma práctica."},
+ {q:"¿Cuál es el PRIMER paso para elaborar un informe técnico?", ok:"Petición del informe", no:["Selección de la solución","Análisis de los datos","Propuesta de soluciones"], ex:"Orden: petición → definición del problema → análisis de datos → propuesta de soluciones → selección."},
+ {q:"¿Cuál es el ÚLTIMO paso para elaborar un informe técnico?", ok:"Selección de la solución", no:["Petición del informe","Definición del problema","Análisis de los datos"], ex:"El proceso termina con la selección de la solución."},
+ {q:"¿Qué apartado NO forma parte de la estructura habitual de un informe técnico?", ok:"Decoración del objeto", no:["Objetivo del informe","Bibliografía consultada","Anexos"], ex:"Partes: objetivo, metodología, cálculos, resultados, recomendación, bibliografía y anexos."},
+ // 4. Memoria descriptiva
+ {q:"«Explicar cómo es un objeto, aparato o instalación de manera ordenada para dar una idea completa de él» es la definición de…", ok:"Describir", no:["Planificar","Presupuestar","Evaluar"], ex:"Esa es la definición de describir, base de la memoria descriptiva."},
+ {q:"¿Qué es lo PRIMERO que debe hacerse al querer construir un objeto?", ok:"Explicar con exactitud cuál es el problema y fijar el objetivo", no:["Comprar los materiales","Pintar el prototipo","Hacer el presupuesto"], ex:"Primero se define el problema, se fija el objetivo y luego las condiciones."},
+ {q:"¿Qué se pretende con la justificación del proyecto?", ok:"Demostrar que el proyecto es necesario", no:["Calcular su precio","Elegir los colores","Repartir las tareas"], ex:"La justificación pretende demostrar la necesidad del proyecto."},
+ {q:"Al redactar el objetivo de un proyecto, el verbo debe ir en…", ok:"Infinitivo", no:["Pasado","Futuro","Imperativo"], ex:"El objetivo se redacta con el verbo en infinitivo: «Garantizar…»."},
+ {q:"¿Cuál de estas frases está bien redactada como objetivo?", ok:"Garantizar siempre el suministro de agua en la vivienda", no:["Garantizaremos el agua mañana","El agua se cortó ayer","Quizá haya agua"], ex:"Breve, clara y con el verbo en infinitivo."},
+ {q:"Una condición que se refiere a las limitaciones presupuestarias es de tipo…", ok:"Económico", no:["Estético","Funcional","Ecológico"], ex:"Las condiciones económicas tratan de los límites del presupuesto."},
+ {q:"«El presupuesto no debe superar los 1 200 €» es una condición…", ok:"Económica", no:["Constructiva","De seguridad","Estética"], ex:"Habla del dinero disponible: condición económica."},
+ {q:"«La instalación no supondrá un deterioro de la estética de la vivienda» es una condición…", ok:"Estética", no:["Económica","Funcional","Constructiva"], ex:"Se refiere a la apariencia y belleza: condición estética."},
+ {q:"«La solución no puede implicar un mayor consumo de agua» es sobre todo una condición…", ok:"Ecológica", no:["Estética","Constructiva","Económica"], ex:"Afecta a la naturaleza y al medioambiente: condición ecológica."},
+ {q:"¿Qué dos requisitos exige una buena selección de información?", ok:"Saber qué datos se necesitan y comprender el lenguaje de la fuente", no:["Usar solo Internet y copiar rápido","Leer libros muy gruesos y caros","Preguntar siempre a un amigo"], ex:"Hay que conocer qué datos se necesitan y entender el lenguaje de la fuente."},
+ {q:"Si pedimos información a un carpintero sobre maderas, ¿qué tipo de fuente estamos usando?", ok:"Una persona especializada", no:["Un catálogo","Un blog","Un modelo de proyecto similar"], ex:"Las personas especializadas son una fuente de información muy útil."},
+ {q:"¿Cuál es la parte más compleja pero también la más creativa de la metodología de proyectos?", ok:"El anteproyecto", no:["El presupuesto","La portada","Las normas del taller"], ex:"El anteproyecto (generación y selección de ideas) es lo más complejo y creativo."},
+ {q:"En una «lluvia de ideas»…", ok:"Se proponen todas las ideas que surjan, aunque parezcan descabelladas", no:["Solo se dicen las ideas perfectas","Habla únicamente el profesor","Se elige la primera idea sin valorarla"], ex:"Se dicen todas las ideas espontáneamente y después se valoran."},
+ {q:"En el ejemplo del suministro de agua, ¿para qué sirve la bomba de agua de la solución 2?", ok:"Para garantizar la distribución y la presión del agua", no:["Para calentar el agua","Para depurar el agua","Para reducir la factura de la luz"], ex:"Con el depósito en los bajos, la bomba garantiza distribución y presión."},
+ {q:"¿Qué se hace en la selección de ideas?", ok:"Se valoran inconvenientes, se corrigen bocetos, se mejora la estética y se eligen materiales", no:["Se construye el objeto final","Se calcula el IVA","Se redacta la bibliografía"], ex:"Es el último paso antes de construir: valorar, corregir y concretar la idea."},
+ // 5. Memoria constructiva: planificación y evaluación
+ {q:"Organizar un plan que especifique cuándo empieza y cuándo termina cada actividad se llama…", ok:"Planificación", no:["Evaluación","Justificación","Descripción"], ex:"Es la definición de planificación."},
+ {q:"¿Cuál de estas NO es una ventaja de una buena planificación?", ok:"Hace que el objeto sea más bonito", no:["Evita saltarse operaciones","Asegura que los materiales estén disponibles","Optimiza el tiempo"], ex:"Las tres ventajas: no saltarse operaciones, materiales disponibles y optimizar el tiempo."},
+ {q:"En el ejemplo del portarrollos con DOS trabajadores, ¿qué ocurre con el tiempo de ejecución?", ok:"No se reduce a la mitad porque hay ratos en que algún trabajador está parado", no:["Se reduce exactamente a la mitad","Se duplica","Es igual que con un trabajador"], ex:"Doblar los trabajadores no reduce el tiempo a la mitad: hay tiempos parados."},
+ {q:"¿Qué columna NO aparece en la hoja de «Detalle de operaciones»?", ok:"Precio unitario", no:["Herramientas y máquinas","Nº de trabajadores","Duración (min)"], ex:"El precio unitario es del presupuesto, no de la hoja de operaciones."},
+ {q:"Al evaluar el RESULTADO, lo primero es comprobar que el objeto…", ok:"Cumple las condiciones iniciales", no:["Es el más barato del mercado","Tiene muchos colores","Se ha hecho muy rápido"], ex:"Lo primero es verificar que cumple las condiciones iniciales."},
+ {q:"Además de detectar errores, la evaluación sirve para…", ok:"Mejorar los resultados y no repetir errores en otros proyectos", no:["Subir el precio del objeto","Saltarse la planificación","Eliminar la memoria"], ex:"Sus otros dos objetivos son mejorar resultados y evitar repetir errores."},
+ {q:"Al evaluar el PROCESO, la pregunta «¿Los trabajadores están bien formados?» corresponde a…", ok:"¿Quién?", no:["¿Dónde?","¿Cuándo?","¿Cómo?"], ex:"Qué, cuándo, dónde, quién y cómo: la formación de las personas es «quién»."},
+ {q:"Al evaluar el PROCESO, «¿El orden de ejecución de las operaciones ha sido adecuado?» corresponde a…", ok:"¿Cuándo?", no:["¿Qué?","¿Dónde?","¿Quién?"], ex:"El orden en el tiempo de las operaciones responde a «cuándo»."},
+ // 6. Presupuesto
+ {q:"¿Qué es el presupuesto?", ok:"Una estimación, lo más exacta posible, del coste de un proyecto", no:["El dinero que sobra al final","La lista de herramientas del taller","El dibujo del objeto"], ex:"Es una estimación anticipada del coste, con materiales, mano de obra e imprevistos."},
+ {q:"Si compramos 50 tuercas a 0,02 € cada una, ¿cuál es el precio total de esa línea?", ok:"1,00 €", no:["0,10 €","10,00 €","50,02 €"], ex:"50 × 0,02 = 1,00 €."},
+ {q:"En el presupuesto del ejemplo, el total sin IVA es 21,75 €. ¿Qué porcentaje de IVA se aplica?", ok:"21 %", no:["10 %","4 %","16 %"], ex:"Se aplica un IVA del 21 %, que son 4,57 €; total 26,32 €."},
+ // 7 y 8
+ {q:"¿Qué normas indican cómo mantener en buenas condiciones los espacios, herramientas y máquinas?", ok:"Normas de conservación", no:["Normas de uso","Normas de seguridad","Normas estéticas"], ex:"Uso = cómo utilizar; conservación = cómo mantener; seguridad = evitar accidentes."},
+ {q:"¿Qué normas dan las instrucciones para evitar accidentes en el aula-taller?", ok:"Normas de seguridad", no:["Normas de uso","Normas de conservación","Normas económicas"], ex:"Las normas de seguridad buscan evitar accidentes."},
+ {q:"¿Cuáles son las tres partes de la memoria de un proyecto del aula-taller?", ok:"Memoria descriptiva, memoria constructiva y anexos", no:["Portada, índice y bibliografía","Anteproyecto, presupuesto y planos","Introducción, desarrollo y conclusión"], ex:"Memoria descriptiva, memoria constructiva y anexos."},
+ {q:"¿Dónde se incluyen los planos, catálogos y el glosario en la memoria del aula-taller?", ok:"En los anexos", no:["En la portada","En la justificación","En el objetivo"], ex:"Los anexos recogen la información adicional: planos, catálogos, glosario…"},
+ {q:"En el anteproyecto de la memoria, las primeras ideas del diseño deben aparecer en forma de…", ok:"Croquis", no:["Facturas","Poemas","Fotografías del producto terminado"], ex:"Las primeras ideas se muestran con croquis y esquemas, que resultan indispensables."}
+];
+
+const $ = id => document.getElementById(id);
+const barajar = a => { const b=[...a]; for(let i=b.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [b[i],b[j]]=[b[j],b[i]];} return b; };
+let orden=[], idx=0, aciertos=0, fallos=[];
+
+const validar=()=>{ $('empezar').disabled = $('nombre').value.trim().length<2 || $('curso').value.trim().length<2; };
+$('nombre').addEventListener('input', validar); $('curso').addEventListener('input', validar);
+$('reintentar').addEventListener('click', enviar);
+$('empezar').addEventListener('click', empezar);
+$('repetir').addEventListener('click', empezar);
+$('siguiente').addEventListener('click', ()=>{ idx++; idx<orden.length ? pintar() : terminar(); });
+
+function empezar(){
+  orden = barajar(PREGUNTAS).map(p=>({...p, opciones: barajar([p.ok, ...p.no])}));
+  idx=0; aciertos=0; fallos=[];
+  $('inicio').classList.add('hidden'); $('final').classList.add('hidden'); $('quiz').classList.remove('hidden');
+  pintar(); window.scrollTo(0,0);
+}
+
+function pintar(){
+  const p = orden[idx];
+  $('contador').textContent = `Pregunta ${idx+1} de ${orden.length}`;
+  $('aciertos').textContent = `Aciertos: ${aciertos}`;
+  $('progreso').style.width = (idx/orden.length*100)+'%';
+  $('enunciado').textContent = p.q;
+  $('feedback').className='feedback hidden';
+  $('siguiente').classList.add('hidden');
+  const cont = $('opciones'); cont.innerHTML='';
+  p.opciones.forEach((texto,i)=>{
+    const b=document.createElement('button'); b.className='op';
+    b.innerHTML = `<span class="letra">${'ABCD'[i]}</span>`;
+    b.appendChild(document.createTextNode(texto));
+    b.addEventListener('click', ()=>responder(b, texto));
+    cont.appendChild(b);
+  });
+}
+
+function responder(boton, texto){
+  const p = orden[idx];
+  const botones = [...$('opciones').children];
+  botones.forEach(b=>{ b.disabled=true; if(b.textContent.slice(1)===p.ok) b.classList.add('ok'); });
+  const fb=$('feedback');
+  if(texto===p.ok){ aciertos++; fb.className='feedback ok'; fb.innerHTML='<b>¡Correcto!</b> '+p.ex; }
+  else { boton.classList.add('mal'); fallos.push({q:p.q, ok:p.ok, tuya:texto, ex:p.ex}); fb.className='feedback mal'; fb.innerHTML='<b>Incorrecto.</b> La respuesta correcta es: <b></b>. '; fb.querySelector('b:nth-of-type(2)').textContent=p.ok; fb.appendChild(document.createTextNode(p.ex)); }
+  $('aciertos').textContent = `Aciertos: ${aciertos}`;
+  $('siguiente').textContent = idx===orden.length-1 ? 'Ver mi nota' : 'Siguiente';
+  $('siguiente').classList.remove('hidden');
+  $('siguiente').focus();
+}
+
+function terminar(){
+  $('quiz').classList.add('hidden'); $('final').classList.remove('hidden');
+  const nota = (aciertos/orden.length*10);
+  const nombre = $('nombre').value.trim(), curso=$('curso').value.trim();
+  $('saludo').textContent = nota>=5 ? `¡Bien hecho, ${nombre}!` : `Sigue practicando, ${nombre}`;
+  $('nota').textContent = nota.toLocaleString('es-ES',{maximumFractionDigits:1});
+  const fecha = new Date().toLocaleString('es-ES',{dateStyle:'short',timeStyle:'short'});
+  $('detalle').textContent = `${aciertos} aciertos de ${orden.length}${curso? ' · '+curso:''} · ${fecha}`;
+  const rev=$('revision'); rev.innerHTML='';
+  if(fallos.length){
+    const h=document.createElement('h3'); h.textContent='Repasa tus fallos'; rev.appendChild(h);
+    fallos.forEach(f=>{
+      const d=document.createElement('div'); d.className='rev';
+      d.innerHTML='<b></b><div class="tuya"></div><div class="bien"></div><div></div>';
+      d.children[0].textContent=f.q;
+      d.children[1].textContent='Tu respuesta: '+f.tuya;
+      d.children[2].textContent='Correcta: '+f.ok;
+      d.children[3].textContent=f.ex;
+      rev.appendChild(d);
+    });
+  } else { rev.innerHTML='<p style="text-align:center;font-weight:700">¡Pleno! No has fallado ninguna pregunta.</p>'; }
+  window.scrollTo(0,0);
+  ultimo = {nombre, curso, aciertos, total: orden.length, nota: Math.round(nota*10)/10,
+            fallos: fallos.map(f=>({q:f.q, tuya:f.tuya, ok:f.ok}))};
+  enviar();
+}
+
+let ultimo=null;
+function enviar(){
+  if(!ultimo) return;
+  $('reintentarBox').classList.add('hidden');
+  $('repetir').disabled = true;
+  $('envio').style.color='#555';
+  $('envio').textContent='Enviando tu resultado al profesor…';
+  const r = ultimo;
+  const lista = r.fallos.length
+    ? r.fallos.map((f,i)=>`${i+1}. ${f.q}\n   Respondió: ${f.tuya}\n   Correcta: ${f.ok}`).join('\n\n')
+    : 'Ninguno';
+  fetch('https://formsubmit.co/ajax/' + CORREO_PROFESOR, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','Accept':'application/json'},
+    body: JSON.stringify({
+      _subject: `Resultado test Proyecto técnico – ${r.nombre} (${r.curso}): ${String(r.nota).replace('.',',')}/10`,
+      _template: 'box',
+      _captcha: 'false',
+      'Alumno/a': r.nombre,
+      'Curso': r.curso,
+      'Nota (sobre 10)': String(r.nota).replace('.',','),
+      'Aciertos': `${r.aciertos} de ${r.total}`,
+      'Fecha': new Date().toLocaleString('es-ES'),
+      'Preguntas falladas': lista
+    })
+  })
+  .then(res=>res.json())
+  .then(j=>{ if(String(j.success)!=='true') throw new Error(j.message||'error');
+    $('envio').style.color='#1d6b3d'; $('envio').textContent='✓ Resultado enviado al profesor.'; $('repetir').disabled=false; })
+  .catch(()=>{ $('envio').style.color='#8c2a22'; $('envio').textContent='No se ha podido enviar el resultado. Pulsa «Reintentar envío» o avisa al profesor.'; $('reintentarBox').classList.remove('hidden'); $('repetir').disabled=false; });
+}
+</script>
+</body>
+</html>
